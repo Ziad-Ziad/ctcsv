@@ -14,23 +14,21 @@ import (
 
 )
 
-// numberTypeMapping maps the nyaruka/phonenumbers PhoneNumberType iota constants
-// to their human-readable string equivalents for CSV output.
+// map the nyaruka/phonenumbers PhoneNumberType iota constants to strings 
 var numberTypeMapping = map[phonenumbers.PhoneNumberType]string{
-	phonenumbers.FIXED_LINE:          "FIXED_LINE",
-	phonenumbers.MOBILE:              "MOBILE",
-	phonenumbers.FIXED_LINE_OR_MOBILE: "FIXED_LINE_OR_MOBILE",
-	phonenumbers.TOLL_FREE:           "TOLL_FREE",
-	phonenumbers.PREMIUM_RATE:        "PREMIUM_RATE",
-	phonenumbers.SHARED_COST:         "SHARED_COST",
-	phonenumbers.VOIP:                "VOIP",
-	phonenumbers.PERSONAL_NUMBER:     "PERSONAL_NUMBER",
-	phonenumbers.PAGER:               "PAGER",
-	phonenumbers.UAN:                 "UAN",
-	phonenumbers.VOICEMAIL:           "VOICEMAIL",
-	phonenumbers.UNKNOWN:             "UNKNOWN",
+    phonenumbers.FIXED_LINE: "FIXED_LINE",
+    phonenumbers.MOBILE: "MOBILE",
+    phonenumbers.FIXED_LINE_OR_MOBILE: "FIXED_LINE_OR_MOBILE",
+    phonenumbers.TOLL_FREE: "TOLL_FREE",
+    phonenumbers.PREMIUM_RATE: "PREMIUM_RATE",
+    phonenumbers.SHARED_COST: "SHARED_COST",
+    phonenumbers.VOIP: "VOIP",
+    phonenumbers.PERSONAL_NUMBER: "PERSONAL_NUMBER",
+    phonenumbers.PAGER: "PAGER",
+    phonenumbers.UAN: "UAN",
+    phonenumbers.VOICEMAIL: "VOICEMAIL",
+    phonenumbers.UNKNOWN: "UNKNOWN",
 }
-
 func main() {
 	// !! in v2 use streaming for each row: read, modify and write. !!
 	// !! in v2 allow multiple cols as args, processing can be sequential like ./ctcsv x then ./ctcsv x_NEW within the code or a func that does both
@@ -88,21 +86,40 @@ func main() {
 		}
 
 		phone, err := phonenumbers.Parse(csvFile[rowIdx][col], "")
+
+		rowSplit1 := csvFile[rowIdx][:col+1]
+		rowSplit2 := csvFile[rowIdx][col+1:]
+
+		// testing split
+		if rowIdx == 3 {
+
+			fmt.Println(rowSplit1)
+			fmt.Println(rowSplit2)
+		}
+
+
 		if err != nil {
 			// Mark unparseable numbers explicitly rather than silently dropping them
-			csvFile[rowIdx] = append(csvFile[rowIdx], "INVALID NUMBER")
-			csvFile[rowIdx] = append(csvFile[rowIdx], "INVALID NUMBER")
+			rowSplit1 = append(rowSplit1, "INVALID NUMBER")
+			rowSplit1 = append(rowSplit1, "INVALID NUMBER")
 			continue
 		}
 
-		csvFile[rowIdx] = append(csvFile[rowIdx], phonenumbers.GetRegionCodeForNumber(phone))
-		csvFile[rowIdx] = append(csvFile[rowIdx], numberTypeMapping[phonenumbers.GetNumberType(phone)])
+		rowSplit1 = append(rowSplit1, phonenumbers.GetRegionCodeForNumber(phone))
+		rowSplit1 = append(rowSplit1, numberTypeMapping[phonenumbers.GetNumberType(phone)])
+
+		csvFile[rowIdx] = append(rowSplit1, rowSplit2...)
 	}
 
 	// Adding the new col header names for readability AND to allow the output file to be used as input for sequential exec
 	// E.g ./ctcsv 115777_calls_export_0.csv 11 ; ./ctcsv 115777_calls_export_0_NEW.csv 16
-	csvFile[0] = append(csvFile[0], csvFile[0][col]+"_COUNTRY")
-	csvFile[0] = append(csvFile[0], csvFile[0][col]+"_TYPE")
+	firstRowSplit1 := csvFile[0][:col+1]
+	firstRowSplit2 := csvFile[0][col+1:]
+
+	firstRowSplit1 = append(firstRowSplit1, csvFile[0][col]+"_COUNTRY")
+	firstRowSplit1 = append(firstRowSplit1, csvFile[0][col]+"_TYPE")
+	
+	csvFile[0] = append(firstRowSplit1, firstRowSplit2...)
 
 	// outputFile := args[1][:len(args[1])-4]
 
@@ -119,7 +136,7 @@ func main() {
 	if err = writer.WriteAll(csvFile); err != nil {
 		log.Fatal("Error writing output file:", err)
 	}
-	
+
     // fmt.Println(outputPath)
 	fmt.Println("Done")
 }
