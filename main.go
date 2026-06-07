@@ -18,7 +18,7 @@ func main() {
 	// Args 
 	args := os.Args
 	if len(args) != 3 {
-		log.Fatal("Usage: ./ctcsv <file.csv> <col_index>")
+		log.Fatal("Usage: ./ctcsv <file.csv> <col>")
 	}
 
 	inputFile := args[1]
