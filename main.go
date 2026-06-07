@@ -5,26 +5,9 @@ import (
     "fmt"
     "log"
     "strconv"
-    "github.com/nyaruka/phonenumbers"
     "strings"
 
 )
-
-// map the nyaruka/phonenumbers PhoneNumberType iota constants to strings 
-var numberTypeMapping = map[phonenumbers.PhoneNumberType]string{
-    phonenumbers.FIXED_LINE: "FIXED_LINE",
-    phonenumbers.MOBILE: "MOBILE",
-    phonenumbers.FIXED_LINE_OR_MOBILE: "FIXED_LINE_OR_MOBILE",
-    phonenumbers.TOLL_FREE: "TOLL_FREE",
-    phonenumbers.PREMIUM_RATE: "PREMIUM_RATE",
-    phonenumbers.SHARED_COST: "SHARED_COST",
-    phonenumbers.VOIP: "VOIP",
-    phonenumbers.PERSONAL_NUMBER: "PERSONAL_NUMBER",
-    phonenumbers.PAGER: "PAGER",
-    phonenumbers.UAN: "UAN",
-    phonenumbers.VOICEMAIL: "VOICEMAIL",
-    phonenumbers.UNKNOWN: "UNKNOWN",
-}
 
 
 func main() {
@@ -51,7 +34,7 @@ func main() {
 	}
 
 	// anyone using the program would expect the col to start from 1 not 0
-	col--
+	colIdx := col - 1
 
 	file, err := os.Open(inputFile)
 	if err != nil {
@@ -60,6 +43,7 @@ func main() {
 	defer file.Close()
 
 	// Read csv
+	fmt.Println("Reading the file...")
 	csvFile, err := readCsv(file)
 	if err != nil {
 		fmt.Println(err)
@@ -67,24 +51,26 @@ func main() {
 	}
 
 	// Modify rows 
-	csvFile, err = addNmberData(csvFile, col)
+	fmt.Println("Adding the new data...")
+	csvFile, err = addNumberData(csvFile, colIdx)
 	if err != nil {
 		fmt.Println(err)
 		os.Exit(1)
 	}
 
 
-	// Update headers
-	csvFile = updateHeader(csvFile, col)
+	// Update headers, adds 2 new col names number _COUNTRY and _TYPE
+	csvFile = updateHeader(csvFile, colIdx)
 
 	// outputFile := args[1][:len(args[1])-4]
 
 	// Write output and the output is always written to the working dir
+	fmt.Println("Creating the new file...")
 	err = writeCsv(csvFile, inputFile)
 	if err != nil {
 		fmt.Println(err)
 		os.Exit(1)
 	}
 
-	fmt.Println("Done")
+	fmt.Println("Done!")
 }
