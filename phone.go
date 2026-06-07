@@ -12,15 +12,8 @@ import (
 	"github.com/nyaruka/phonenumbers"
 )
 
-func readCsv(inputFile string) ([][]string, error) {
+func readCsv(file io.Reader) ([][]string, error) {
 	var csvFile [][]string
-
-	file, err := os.Open(inputFile)
-	if err != nil {
-		return nil, fmt.Errorf("Error opening file: %w", err)
-	}
-	defer file.Close()
-
 	
 	reader := csv.NewReader(file)
 
@@ -39,6 +32,7 @@ func readCsv(inputFile string) ([][]string, error) {
 	if len(csvFile) == 0 {
 		return nil, errors.New("Error: The CSV FILE IS EMPTY! WHERE IS THE DATA?!")
 	}
+	fmt.Println(csvFile)
 	return csvFile, nil
 }
 
@@ -82,11 +76,10 @@ func addNmberData(csvFile [][]string, col int) ([][]string, error) {
 			// Mark unparseable numbers explicitly rather than silently dropping them
 			rowSplit1 = append(rowSplit1, "INVALID NUMBER")
 			rowSplit1 = append(rowSplit1, "INVALID NUMBER")
-			continue
+		} else {
+			rowSplit1 = append(rowSplit1, phonenumbers.GetRegionCodeForNumber(phone))
+			rowSplit1 = append(rowSplit1, numberTypeMapping[phonenumbers.GetNumberType(phone)])
 		}
-
-		rowSplit1 = append(rowSplit1, phonenumbers.GetRegionCodeForNumber(phone))
-		rowSplit1 = append(rowSplit1, numberTypeMapping[phonenumbers.GetNumberType(phone)])
 
 		csvFile[rowIdx] = append(rowSplit1, rowSplit2...)
 	}

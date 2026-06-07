@@ -53,8 +53,14 @@ func main() {
 	// anyone using the program would expect the col to start from 1 not 0
 	col--
 
+	file, err := os.Open(inputFile)
+	if err != nil {
+		log.Fatal("Error opening file: ", err)
+	}
+	defer file.Close()
+
 	// Read csv
-	csvFile, err := readCsv(inputFile)
+	csvFile, err := readCsv(file)
 	if err != nil {
 		fmt.Println(err)
 		os.Exit(1)
